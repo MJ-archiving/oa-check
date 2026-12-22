@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OA 점검">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>OA 점검</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#222326;--sub:#6b7385;--line:#d6e2fb;--edge:#dfe4ee;--accent:#2e6bff;--soft:#e5ecff;--on:#fff;--danger:#d93a31;--cols:56px minmax(0,1.5fr) 64px 64px minmax(0,1fr)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"Apple SD Gothic Neo",sans-serif;-webkit-tap-highlight-color:transparent}
+.hero,header,main{max-width:1100px;margin:0 auto;padding-left:20px;padding-right:20px}
+.hero{padding-top:calc(env(safe-area-inset-top) + 14px)}
+.pill{display:inline-block;border:2.5px solid var(--ink);border-radius:99px;padding:0 18px;font-size:19px}
+h1{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.15;margin:6px 0 10px}
+.meta{display:flex;gap:10px 24px;flex-wrap:wrap;align-items:center}
+.meta label{display:flex;gap:8px;align-items:center;font-weight:700}
+.meta input{width:170px}
+.hero{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.lead{flex:1 1 360px}
+#status{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ring{width:92px;height:92px}
+.week{display:flex;align-items:center}
+.week button{border:0;background:none;min-height:66px;width:40px;padding:2px 0;display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--sub)}
+.week button.arrow{width:30px;justify-content:center;font-size:22px}
+.week b{font-size:18px;color:var(--ink)}
+.week i{font-style:normal;font-size:12px;font-weight:700;color:#12875c}
+.week .sel,.week .sel b{color:var(--accent)}
+.week .sel{border-bottom:3px solid var(--accent);border-radius:0}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 8px)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{border-radius:99px}
+.tr .res button{border-radius:6px}
+main{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:12px;background:var(--card);min-height:44px;padding:8px 14px}
+button{cursor:pointer;touch-action:manipulation}
+input,textarea,select{width:100%}
+textarea{min-height:48px;resize:vertical}
+.primary,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.danger{color:var(--danger)}
+.row,.seg{display:flex;gap:8px;align-items:center}
+.seg button{min-width:96px}
+.row>input,.row>select{flex:1;min-width:0}
+.step{max-width:270px}
+.step input{text-align:center;font-size:22px}
+.step button{width:60px;flex:none;color:var(--accent)}
+.tag{font-size:13px;color:var(--sub);border:1px solid var(--edge);border-radius:99px;padding:2px 10px}
+.thead,.tr{display:grid;grid-template-columns:var(--cols);column-gap:10px}
+.thead{margin-top:8px;padding:8px 0;border-bottom:2px solid var(--ink);font-weight:700;font-size:15px;text-align:center}
+.tr{align-items:center}
+.tr>div:not(.no){padding:12px 0;border-bottom:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.tr>.res{align-items:center}
+.no{align-self:stretch;position:relative;display:flex;justify-content:center;align-items:center}
+.no::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--accent)}
+.no span{position:relative;width:38px;height:38px;border-radius:50%;border:2px solid var(--accent);background:var(--bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700}
+.no.done span{background:var(--accent);color:var(--on);font-size:21px}
+.late{color:var(--danger);border-color:var(--danger);font-weight:700}
+.tr .tag{align-self:flex-start}
+.name{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:19px;font-weight:700}
+.area{background:var(--accent);color:var(--on);border-radius:99px;padding:2px 14px;font-size:14px;font-weight:700}
+.name button{min-height:36px;padding:2px 12px;margin-left:auto;color:var(--accent)}
+.res button{position:relative;width:35px;height:35px;min-height:0;padding:0;border-radius:6px;font-size:18px;line-height:1}
+.res button::after{content:"";position:absolute;inset:-7px}
+.res button[aria-pressed=false]{border:2px solid #9fb2e6}
+.res button.bad[aria-pressed=true]{background:var(--danger);border-color:var(--danger)}
+.tr.sub>div:not(.no){background:var(--soft);margin:0 -5px;padding-left:10px;padding-right:10px}
+.sub .name{color:var(--accent);font-size:18px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 3px 12px #2e3c6414}
+.edit{margin:10px 0}
+.sec{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+label.sm{font-size:13px;color:var(--sub)}
+.box{border:1px dashed var(--edge);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.wide{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+[hidden]{display:none!important}
+@media (max-width:700px){
+  :root{--cols:46px minmax(0,1fr) 52px 52px}
+  .thead span:last-child{display:none}
+  .tr>.act{grid-column:2/-1}
+  .res button{width:31px;height:31px}
+}
+.deco,.merry,.sticker{display:none}
+/* ---------- 크리스마스 테마 ---------- */
+body.xmas{--bg:#fff6e6;--card:#fff;--ink:#4a2f27;--sub:#8a6f63;--line:#f6dede;--edge:#efd9cf;--accent:#c8455a;--soft:#eaf6ec;--danger:#a8322a;font-family:ui-rounded,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  background-color:var(--bg);background-image:radial-gradient(#fff 3px,transparent 4px),radial-gradient(#f4d9c4 2px,transparent 3px);background-size:90px 90px,130px 130px;background-position:10px 20px,60px 70px}
+.xmas .hero{margin-top:calc(env(safe-area-inset-top) + 10px);padding:10px 20px 14px;max-width:1076px;width:calc(100% - 24px);background:#fff;border-radius:28px;border:2px solid #f6dede}
+.xmas .deco{display:flex;justify-content:space-around;align-items:flex-end;width:100%;border-bottom:5px dotted #9fcf9f}
+.deco img{height:104px;width:auto;max-width:19%;object-fit:contain}
+.xmas .merry{display:block;color:#d85a72;font-weight:800;letter-spacing:.12em;margin:-6px 0 10px}
+.xmas .pill{border-color:#3f8f5f;color:#2f7048}
+.xmas header{background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 8px)}
+.xmas main{background:#fff;border:2px solid #f6dede;border-radius:24px;width:calc(100% - 24px);max-width:1076px;margin-top:6px;padding:12px 14px 24px}
+.xmas .thead{background:#fbdde2;border:0;border-radius:99px;color:#8f2e40}
+.xmas .no::before{background:repeating-linear-gradient(180deg,#d85a72 0 12px,#fff 12px 18px,#4f9d6d 18px 30px,#fff 30px 36px)}
+.xmas .no span{border-color:#3f8f5f;color:#2f7048}
+.xmas .no.done span{background:#3f8f5f;color:#fff}
+.xmas .res button[aria-pressed=false]{border-color:#e8a9b4}
+.xmas .res button[aria-pressed=true]:not(.bad){background:#3f8f5f;border-color:#3f8f5f}
+.xmas .area{color:#4a2f27;background:#fbd5dc}
+.xmas .area.g1{background:#cfe6f7}.xmas .area.g2{background:#fde7b0}.xmas .area.g3{background:#d5eccf}.xmas .area.g4{background:#e4d8f5}
+.xmas .sub .name{color:#2f7048}
+.xmas .sticker{display:block;width:58px;height:58px;object-fit:contain;background:#fff;border-radius:14px}
+@media (max-width:700px){.deco img{height:70px}.xmas .sticker{width:44px;height:44px}}
+/* ---------- 글꼴: 원주체(원주시), SIL Open Font License 1.1 ---------- */
+@font-face{font-family:Wonju;src:url(Wonju-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Wonju;src:url(Wonju-Bold.woff2) format('woff2');font-weight:500 900;font-display:swap}
+body,body.xmas{font-family:Wonju,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:18px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="deco"><img src="st-reindeer.png" alt=""><img src="st-snow.png" alt=""><img src="st-tree.png" alt=""><img src="st-hachi.png" alt=""><img src="st-gift.png" alt=""></div>
+  <div class="lead">
+  <span class="pill">점검</span>
+  <h1 id="title"></h1>
+  <div class="merry">☆ Merry Christmas ☆</div>
+  <div class="meta">
+    <label>점검일자 <input type="date" id="date" data-in="date"></label>
+    <label>점검자 <input id="inspector" data-in="inspector" autocomplete="off"> (인)</label>
+  </div>
+  </div>
+  <aside id="status"></aside>
+</div>
+<header>
+  <div class="bar" id="tabs"></div>
+  <div class="bar" id="filters" style="margin-top:8px"></div>
+  <div class="thead" id="thead"><span>번호</span><span>점 검 사 항</span><span>양호</span><span>불량</span><span>조치 · 특이사항</span></div>
+</header>
+<main id="main"></main>
+<script>
+'use strict';
+const KEY = 'oa-check-v1';
+const TYPES = {yesno: '예/아니오', number: '숫자(▲▼)', select: '드롭다운', text: '단답(글자)', check: '체크'};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const q = (text, type) => ({id: uid(), text, type, options: [], manual: false});
+const sec = (name, questions = []) => ({id: uid(), name, questions});
+const item = (name, group, sections = [sec('')]) => ({id: uid(), name, group, noteOn: true, sections});
+
+function defaults() {
+  const a4 = () => [sec('', [q('A4용지 잔여 묶음 개수?', 'number')])];
+  const half = name => sec(name, [q('절반 이하 남았는지?', 'yesno')]);
+  return {
+    title: 'OA 일일 점검일지',
+    meta: {date: '', inspector: ''},
+    settings: {xmas: true, status: true, check: true, note: true, opinions: true, history: true},
+    items: [
+      item('5층 프린터기', '5층'), item('5층 A4용지', '5층', a4()), item('상비약', '공용'),
+      item('냉장고 5층', '5층'),
+      item('디퓨저', '공용', [half('3층 · 화장실'), half('5층 · M회의실'), half('5층 · T회의실'), half('5층 · 화장실')]),
+      item('M회의실', '회의실'), item('T회의실', '회의실'),
+      item('3층 프린터기', '3층'), item('3층 A4용지', '3층', a4()), item('냉장고 3층', '3층'),
+      item('창고', '3층')
+    ],
+    ans: {result: {}, q: {}, note: {}},
+    cats: ['건의', '불편사항', '비품요청', '기타'],
+    opinions: [], draft: {cat: '', text: ''}, records: []
+  };
+}
+
+let S;
+try {
+  const raw = localStorage.getItem(KEY);
+  S = raw ? JSON.parse(raw) : defaults();
+} catch (e) {
+  alert('저장된 데이터를 읽지 못했습니다. 기존 데이터는 덮어쓰지 않습니다. 앱을 다시 열어 주세요.');
+  throw e;
+}
+
+// 이전 버전 데이터와 백업 파일에 없는 항목을 채움
+const today = () => new Date().toLocaleDateString('sv-SE');
+function normalize() {
+  S.ans.result ||= {};
+  S.meta ||= {date: '', inspector: ''};
+  S.meta.date ||= today();
+  S.settings.status ??= true;
+  S.settings.xmas ??= true;
+  if (!(S.ver >= 2)) { // 창고는 3층, 냉장고는 2주 주기 (주기 시작일 = 적용한 날)
+    for (const it of S.items) {
+      if (it.name === '창고' && it.group === '공용') it.group = '3층';
+      if (it.name.startsWith('냉장고')) { it.every = 14; it.since = today(); }
+    }
+    S.ver = 2;
+  }
+  if (S.ver < 3) { // 디퓨저는 양호/불량 칸 없이 질문 답변으로 점검
+    for (const it of S.items) if (it.name === '디퓨저') it.noResult = true;
+    S.ver = 3;
+  }
+}
+normalize();
+
+let view = 'check', filter = '전체', openDay = '';
+const editing = new Set();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { alert('저장에 실패했습니다. 설정에서 백업한 뒤 오래된 기록을 지워 주세요.'); }
+}
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const btn = (act, label, attrs = '') => `<button type="button" data-act="${act}" ${attrs}>${label}</button>`;
+const opts = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
+const $ = id => document.getElementById(id);
+
+function guessType(text) {
+  if (/개수|갯수|몇|수량|수는|잔여.*(수|량)|숫자/.test(text)) return 'number';
+  if (/지\s*\??$|나요|까\s*\??$|여부|유무|있음|없음/.test(text)) return 'yesno';
+  if (/확인|점검|청소|교체|정리/.test(text)) return 'check';
+  return 'text';
+}
+
+/* ---------- 점검 화면 ---------- */
+function answerHTML(x) {
+  const v = S.ans.q[x.id], d = `data-q="${x.id}"`;
+  if (x.type === 'yesno')
+    return `<div class="seg">${['예', '아니오'].map(o => btn('yn', o, `${d} data-v="${o}" aria-pressed="${v === o}"`)).join('')}</div>`;
+  if (x.type === 'check')
+    return btn('tick', v ? '☑ 완료' : '☐ 미완료', `${d} class="check" aria-pressed="${!!v}"`);
+  if (x.type === 'number')
+    return `<div class="row step">${btn('num', '▼', `${d} data-v="-1" aria-label="줄이기"`)}<input inputmode="numeric" data-in="answer" ${d} value="${esc(v)}" placeholder="–" aria-label="${esc(x.text)}">${btn('num', '▲', `${d} data-v="1" aria-label="늘리기"`)}</div>`;
+  if (x.type === 'select')
+    return `<select data-in="answer" ${d} aria-label="${esc(x.text)}">${opts([['', '선택하세요'], ...x.options.map(o => [o, o])], v || '')}</select>`;
+  return `<input data-in="answer" ${d} value="${esc(v)}" aria-label="${esc(x.text)}">`;
+}
+
+const resultCells = (it, sid) => S.settings.check && !it.noResult
+  ? [['양호', ''], ['불량', 'bad']].map(([v, c]) => {
+      const on = S.ans.result[sid] === v;
+      return `<div class="res">${btn('result', on ? '✓' : '', `class="${c}" data-s="${sid}" data-v="${v}" aria-label="${v}" aria-pressed="${on}"`)}</div>`;
+    }).join('')
+  : '<div></div><div></div>';
+
+const noCell = (it, sc, n) => {
+  const done = S.settings.check && doneNow(it, sc);
+  return `<div class="no ${done ? 'done' : ''}"><span>${done ? '✓' : n}</span></div>`;
+};
+
+const noteCell = it => S.settings.note && it.noteOn
+  ? `<div class="act"><textarea data-in="note" data-i="${it.id}" rows="1" placeholder="특이사항" aria-label="${esc(it.name)} 특이사항">${esc(S.ans.note[it.id])}</textarea></div>`
+  : '<div class="act"></div>';
+
+const questionsHTML = s => s.questions.map(x => `<span>${esc(x.text)}</span>${answerHTML(x)}`).join('');
+
+const STICKERS = ['chii', 'ribbon', 'momonga', 'horse', 'deer', 'tannen', 'snowhachi', 'reindeer', 'hachi', 'gift', 'snow'];
+const groupNo = g => [...new Set(S.items.map(i => i.group))].indexOf(g) % 5;
+
+function itemHTML(it, start) {
+  if (editing.has(it.id)) return editorHTML(it);
+  const head = `<div class="name"><img class="sticker" src="st-${STICKERS[S.items.indexOf(it) % STICKERS.length]}.png" alt=""><span class="area g${groupNo(it.group)}">${esc(it.group)}</span>${esc(it.name)}${btn('edit', '✎', `data-i="${it.id}" aria-label="${esc(it.name)} 편집"`)}</div>`;
+  if (it.sections.length === 1 && !it.sections[0].name) {
+    const s = it.sections[0];
+    return `<div class="tr">${noCell(it, s, start)}<div>${head}${cycleTag(it, s)}${questionsHTML(s)}</div>${resultCells(it, s.id)}${noteCell(it)}</div>`;
+  }
+  return `<div class="tr"><div class="no"></div><div>${head}</div><div></div><div></div>${noteCell(it)}</div>${it.sections.map((s, i) =>
+    `<div class="tr sub">${noCell(it, s, start + i)}<div><div class="name">${esc(s.name)}</div>${cycleTag(it, s)}${questionsHTML(s)}</div>${resultCells(it, s.id)}<div class="act"></div></div>`).join('')}`;
+}
+
+function editorHTML(it) {
+  const i = `data-i="${it.id}"`;
+  const secs = it.sections.map(s => {
+    const si = `${i} data-s="${s.id}"`;
+    const qs = s.questions.map(x => {
+      const qi = `${si} data-q="${x.id}"`;
+      return `<div class="box"><input data-in="qtext" ${qi} value="${esc(x.text)}" placeholder="질문 내용">
+        <div class="row"><select data-in="qtype" ${qi} aria-label="답변 형식">${opts(Object.entries(TYPES), x.type)}</select>${btn('qup', '↑', qi)}${btn('qdel', '삭제', qi + ' class="danger"')}</div>
+        <input data-in="qopts" ${qi} value="${esc(x.options.join(', '))}" placeholder="드롭다운 항목 (쉼표로 구분)" ${x.type === 'select' ? '' : 'hidden'}></div>`;
+    }).join('');
+    return `<div class="sec"><div class="row"><input data-in="sname" ${si} value="${esc(s.name)}" placeholder="섹션 이름 (없으면 비워두기)">${it.sections.length > 1 ? btn('sdel', '섹션 삭제', si + ' class="danger"') : ''}</div>${qs}${btn('qadd', '+ 질문 추가', si)}</div>`;
+  }).join('');
+  return `<section class="card edit">
+    <label class="sm">품목 이름<input data-in="iname" ${i} value="${esc(it.name)}"></label>
+    <label class="sm">구역<input data-in="igroup" ${i} value="${esc(it.group)}"></label>
+    <label class="sm">점검 주기(일) · 비우면 매일<input inputmode="numeric" data-in="every" ${i} value="${it.every > 1 ? it.every : ''}" placeholder="예: 14"></label>
+    ${secs}${btn('sadd', '+ 섹션 추가', i)}
+    ${btn('resulton', it.noResult ? '양호/불량 칸: 숨김' : '양호/불량 칸: 사용', `${i} aria-pressed="${!it.noResult}"`)}
+    ${btn('noteon', it.noteOn ? '특이사항 란: 사용' : '특이사항 란: 숨김', `${i} aria-pressed="${it.noteOn}"`)}
+    <div class="row">${btn('iup', '↑ 앞으로', i)}${btn('idown', '↓ 뒤로', i)}${btn('idel', '품목 삭제', i + ' class="danger"')}${btn('editdone', '완료', i + ' class="primary" style="margin-left:auto"')}</div>
+  </section>`;
+}
+
+function checkView() {
+  let n = 1;
+  const rows = S.items.map(it => {
+    const start = n;
+    n += it.sections.length;
+    return filter === '전체' || it.group === filter || editing.has(it.id) ? itemHTML(it, start) : '';
+  }).join('');
+  return `${rows}<div class="bar" style="margin-top:16px">${btn('iadd', '+ 품목 추가')}<span style="flex:1"></span>
+    ${btn('reset', '입력 초기화', 'class="danger"')}${S.settings.history ? btn('record', '점검 완료 저장', 'class="primary"') : ''}</div>`;
+}
+
+/* ---------- 의견 / 기록 / 설정 ---------- */
+function opinionView() {
+  const list = S.opinions.map(o => `<div class="card ${o.done ? 'done' : ''}">
+    <div class="head"><span class="tag">${esc(o.cat)}</span><b style="font-size:13px">${esc(o.date)}</b>
+    ${btn('odone', o.done ? '✔ 처리됨' : '☐ 처리', `class="check" data-o="${o.id}" aria-pressed="${!!o.done}"`)}${btn('odel', '삭제', `class="danger" data-o="${o.id}"`)}</div>
+    <textarea data-in="otext" data-o="${o.id}" aria-label="의견 내용">${esc(o.text)}</textarea></div>`).join('');
+  return `<div class="wide"><div class="card"><b>의견 수렴 사항</b>
+    <select data-in="dcat" aria-label="분류">${opts(S.cats.map(c => [c, c]), S.draft.cat || S.cats[0])}</select>
+    <textarea data-in="dtext" rows="5" placeholder="의견을 적어 주세요">${esc(S.draft.text)}</textarea>
+    ${btn('oadd', '의견 등록', 'class="primary"')}</div>${list}</div>`;
+}
+
+function rowsNow() {
+  const out = [];
+  for (const it of S.items) for (const s of it.sections) out.push({
+    sid: s.id, group: it.group, item: it.name, section: s.name,
+    checked: !S.settings.check ? '' : !countable(it, s) ? '해당없음'
+      : doneNow(it, s) ? (it.noResult ? '확인' : S.ans.result[s.id])
+      : !required(it, s) ? '주기전' : it.noResult ? '미답변' : '미점검',
+    qa: s.questions.map(x => ({q: x.text, a: x.type === 'check' ? (S.ans.q[x.id] ? '완료' : '미완료') : String(S.ans.q[x.id] ?? '')})),
+    note: s === it.sections[0] && S.settings.note && it.noteOn ? (S.ans.note[it.id] ?? '') : ''
+  });
+  return out;
+}
+
+function historyView() {
+  if (!S.records.length) return '<div class="wide"><div class="card">저장된 점검 기록이 없습니다.</div></div>';
+  return `<div class="wide">${btn('csv', '전체 기록 엑셀(CSV)로 내보내기', 'class="primary"')}${S.records.map(r => `<details class="card" ${r.day === openDay ? 'open' : ''}><summary>${esc(r.day || '')} ${esc(r.inspector || '')} (저장 ${esc(r.date)})</summary>
+    <table><tr><th>점검사항</th><th>결과</th><th>답변</th><th>조치·특이사항</th></tr>${r.rows.map(x => `<tr><td>${esc(x.item)}${x.section ? '<br>' + esc(x.section) : ''}</td><td>${esc(x.checked)}</td><td>${x.qa.map(a => `${esc(a.q)} <b>${esc(a.a || '-')}</b>`).join('<br>')}</td><td>${esc(x.note)}</td></tr>`).join('')}</table>
+    ${btn('rdel', '이 기록 삭제', `class="danger" data-r="${r.id}"`)}</details>`).join('')}</div>`;
+}
+
+function settingsView() {
+  const toggle = (k, label) => btn('set', `${label}: ${S.settings[k] ? '사용' : '숨김'}`, `data-k="${k}" aria-pressed="${!!S.settings[k]}"`);
+  return `<div class="wide">
+    <div class="card"><label class="sm">앱 제목<input data-in="title" value="${esc(S.title)}"></label>
+      <label class="sm">의견 분류 (쉼표로 구분)<input data-in="cats" value="${esc(S.cats.join(', '))}"></label></div>
+    <div class="card"><b>기능 켜기 / 끄기</b>${toggle('xmas', '크리스마스 테마')}${toggle('status', '완료율·주간 현황')}${toggle('check', '점검결과(양호/불량) 칸')}${toggle('note', '조치·특이사항 란')}${toggle('opinions', '의견 수렴 페이지')}${toggle('history', '점검 기록')}
+      <span class="tag">숨겨도 입력한 내용은 지워지지 않습니다.</span></div>
+    <div class="card"><b>백업</b><span>데이터는 이 아이패드 안에만 저장됩니다. 가끔 백업 파일을 저장해 두세요.</span>
+      ${btn('backup', '백업 파일 저장')}<label class="sm">백업 불러오기<input type="file" data-in="restore" accept=".json,application/json"></label>
+      ${btn('factory', '처음 상태로 되돌리기', 'class="danger"')}</div></div>`;
+}
+
+function render() {
+  if ((view === 'opinions' && !S.settings.opinions) || (view === 'history' && !S.settings.history)) view = 'check';
+  const groups = [...new Set(S.items.map(i => i.group))];
+  if (filter !== '전체' && !groups.includes(filter)) filter = '전체';
+  document.body.classList.toggle('xmas', !!S.settings.xmas);
+  $('title').textContent = S.title;
+  $('date').value = S.meta.date;
+  $('inspector').value = S.meta.inspector;
+  $('thead').hidden = view !== 'check';
+  const tabs = [['check', '점검'], S.settings.opinions && ['opinions', '의견 수렴'], S.settings.history && ['history', '기록'], ['settings', '설정']].filter(Boolean);
+  $('tabs').innerHTML = tabs.map(([v, l]) => btn('tab', l, `data-v="${v}" aria-pressed="${view === v}"`)).join('');
+  $('filters').innerHTML = view === 'check' ? ['전체', ...groups].map(g => btn('filter', esc(g), `data-v="${esc(g)}" aria-pressed="${filter === g}"`)).join('') : '';
+  $('main').innerHTML = {check: checkView, opinions: opinionView, history: historyView, settings: settingsView}[view]();
+  status();
+}
+/* ---------- 점검 주기 ---------- */
+const checkedRow = x => x.checked === '양호' || x.checked === '불량' || x.checked === '확인';
+const hasAnswer = x => { const v = S.ans.q[x.id]; return v !== undefined && v !== '' && v !== false; };
+// 양호/불량 칸이 없는 품목은 질문에 모두 답하면 점검한 것으로 봄
+const doneNow = (it, sc) => it.noResult
+  ? sc.questions.length > 0 && sc.questions.every(hasAnswer)
+  : !!S.ans.result[sc.id];
+const countable = (it, sc) => !it.noResult || sc.questions.length > 0;
+// 주기 품목은 마지막 점검일(없으면 시작일)부터 주기가 지난 날에만 점검 대상
+function dueDate(it, sc) {
+  if (!(it.every > 1)) return '';
+  const last = S.records.filter(r => r.rows.some(x => x.sid === sc.id && checkedRow(x))).map(r => r.day)
+    .filter(d => d < S.meta.date).sort().pop();
+  return iso(shift(toDate(last || it.since), it.every));
+}
+const required = (it, sc) => !(it.every > 1) || S.meta.date >= dueDate(it, sc);
+
+function cycleTag(it, sc) {
+  if (!(it.every > 1) || doneNow(it, sc)) return '';
+  const d = toDate(dueDate(it, sc));
+  return required(it, sc)
+    ? `<span class="tag late">${it.every}일 주기 · 점검 필요</span>`
+    : `<span class="tag">${it.every}일 주기 · ${d.getMonth() + 1}/${d.getDate()}부터 점검</span>`;
+}
+
+// 저장 전에 알릴 누락 사유 (같은 날 먼저 저장한 내용은 제외)
+function missing() {
+  const saved = S.records.filter(r => r.day === S.meta.date).flatMap(r => r.rows);
+  const why = {};
+  const add = (reason, name) => (why[reason] ||= new Set()).add(name);
+  for (const it of S.items) for (const sc of it.sections) {
+    const rows = saved.filter(x => x.sid === sc.id);
+    const done = doneNow(it, sc) || rows.some(checkedRow);
+    if (!done && !required(it, sc)) continue;
+    const name = it.name + (sc.name ? `(${sc.name})` : '');
+    if (S.settings.check && !it.noResult && !done) add(it.every > 1 ? `${it.every}일 경과 미점검` : '미점검', name);
+    for (const x of sc.questions) {
+      const answered = hasAnswer(x)
+        || rows.some(r => r.qa.some(a => a.q === x.text && a.a !== '' && a.a !== '미완료'));
+      if (!answered && x.type !== 'text') add(x.type === 'number' ? '개수누락' : '답변누락', name);
+    }
+  }
+  return Object.entries(why).map(([reason, names]) => `${[...names].join('/')} ${reason}`);
+}
+
+/* ---------- 완료율·주간 현황 ---------- */
+const toDate = v => { const [y, m, d] = (v || today()).split('-').map(Number); return new Date(y, m - 1, d); };
+const shift = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+const iso = date => date.toLocaleDateString('sv-SE');
+
+// 그날 저장한 기록과, 점검일자가 그날이면 지금 입력 중인 내용을 합쳐 계산
+function dayStat(day) {
+  const rows = S.records.filter(r => r.day === day).flatMap(r => r.rows);
+  const key = x => x.sid || x.item + '|' + x.section;
+  const done = new Set(rows.filter(checkedRow).map(key));
+  let n = done.size, total = new Set(rows.filter(x => x.checked !== '주기전' && x.checked !== '해당없음').map(key)).size;
+  if (day === S.meta.date) {
+    const secs = S.items.flatMap(it => it.sections.map(sc => ({it, sc})));
+    const isDone = ({it, sc}) => doneNow(it, sc) || done.has(sc.id) || done.has(it.name + '|' + sc.name);
+    n = secs.filter(isDone).length;
+    total = secs.filter(x => isDone(x) || (countable(x.it, x.sc) && required(x.it, x.sc))).length;
+  }
+  return {n, total, pct: total ? Math.floor(n / total * 100) : 0};
+}
+
+function status() {
+  const box = $('status');
+  box.hidden = !(S.settings.status && S.settings.check);
+  if (box.hidden) return;
+  const sel = toDate(S.meta.date), now = dayStat(iso(sel)), C = 213.6;
+  const monday = shift(sel, -((sel.getDay() + 6) % 7));
+  const days = ['월', '화', '수', '목', '금', '토', '일'].map((w, i) => {
+    const date = shift(monday, i), v = iso(date), st = dayStat(v);
+    const mark = st.n ? (st.pct === 100 ? '✓' : st.pct + '%') : (v <= today() ? '–' : '&nbsp;');
+    return btn('day', `<span>${w}</span><b>${date.getDate()}</b><i>${mark}</i>`, `data-v="${v}" class="${v === iso(sel) ? 'sel' : ''}" aria-label="${v} 완료율 ${st.pct}%"`);
+  }).join('');
+  box.innerHTML = `<svg class="ring" viewBox="0 0 80 80" role="img" aria-label="완료율 ${now.pct}%, ${now.total}건 중 ${now.n}건">
+      <circle cx="40" cy="40" r="34" fill="none" stroke="#e6e9f0" stroke-width="8"/>
+      ${now.pct ? `<circle cx="40" cy="40" r="34" fill="none" stroke="#1fa874" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * now.pct / 100} ${C}" transform="rotate(-90 40 40)"/>` : ''}
+      <text x="40" y="42" text-anchor="middle" font-size="17" font-weight="800" fill="#12875c">${now.pct}%</text>
+      <text x="40" y="56" text-anchor="middle" font-size="10" fill="#6b7385">${now.n}/${now.total}</text></svg>
+    <div class="week">${btn('week', '‹', 'class="arrow" data-v="-7" aria-label="이전 주"')}${days}${btn('week', '›', 'class="arrow" data-v="7" aria-label="다음 주"')}</div>`;
+}
+
+// 입력 중인 내용이 없으면 점검일자를 오늘로 맞춤
+function rollDate() {
+  const a = S.ans;
+  const busy = [a.result, a.q, a.note].some(o => Object.values(o).some(v => v !== '' && v !== false));
+  if (!busy) S.meta.date = today();
+}
+
+/* ---------- 파일 내보내기 ---------- */
+async function download(name, text, type) {
+  const file = new File([text], name, {type});
+  if (navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function csv() {
+  const cell = v => {
+    let s = String(v ?? '');
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const lines = [['점검일자', '점검자', '저장시각', '구역', '품목', '섹션', '점검결과', '질문', '답변', '조치·특이사항']];
+  for (const r of S.records) for (const x of r.rows)
+    for (const [n, a] of (x.qa.length ? x.qa : [{q: '', a: ''}]).entries())
+      lines.push([r.day, r.inspector, r.date, x.group, x.item, x.section, x.checked, a.q, a.a, n ? '' : x.note]);
+  return '\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n');
+}
+
+/* ---------- 조작 ---------- */
+const find = d => {
+  const it = S.items.find(i => i.id === d.i);
+  const s = it?.sections.find(x => x.id === d.s);
+  return {it, s, x: s?.questions.find(y => y.id === d.q)};
+};
+const move = (arr, el, step) => {
+  const a = arr.indexOf(el), b = a + step;
+  if (b >= 0 && b < arr.length) [arr[a], arr[b]] = [arr[b], arr[a]];
+};
+const clearInputs = () => { S.ans = {result: {}, q: {}, note: {}}; };
+
+const actions = {
+  day: d => {
+    if (!S.settings.history || !S.records.some(r => r.day === d.v)) return;
+    view = 'history'; openDay = d.v;
+  },
+  week: d => { S.meta.date = iso(shift(toDate(S.meta.date), Number(d.v))); },
+  tab: d => { view = d.v; scrollTo(0, 0); },
+  filter: d => { filter = d.v; scrollTo(0, 0); },
+  result: d => { S.ans.result[d.s] = S.ans.result[d.s] === d.v ? '' : d.v; },
+  yn: d => { S.ans.q[d.q] = S.ans.q[d.q] === d.v ? '' : d.v; },
+  tick: d => { S.ans.q[d.q] = !S.ans.q[d.q]; },
+  num: d => {
+    const cur = parseInt(S.ans.q[d.q], 10);
+    S.ans.q[d.q] = Math.max(0, (Number.isNaN(cur) ? 0 : cur) + Number(d.v));
+  },
+  edit: d => { editing.add(d.i); },
+  editdone: d => { editing.delete(d.i); },
+  iadd: () => {
+    const it = item('새 품목', filter === '전체' ? '공용' : filter);
+    S.items.push(it); editing.add(it.id);
+  },
+  idel: d => {
+    const {it} = find(d);
+    if (!confirm(`'${it.name}' 품목을 삭제할까요?`)) return;
+    S.items.splice(S.items.indexOf(it), 1); editing.delete(it.id);
+  },
+  iup: d => move(S.items, find(d).it, -1),
+  idown: d => move(S.items, find(d).it, 1),
+  sadd: d => { find(d).it.sections.push(sec('새 섹션')); },
+  sdel: d => {
+    const {it, s} = find(d);
+    if (confirm('이 섹션과 질문을 삭제할까요?')) it.sections.splice(it.sections.indexOf(s), 1);
+  },
+  qadd: d => { find(d).s.questions.push(q('', 'text')); },
+  qdel: d => {
+    const {s, x} = find(d);
+    if (confirm('이 질문을 삭제할까요?')) s.questions.splice(s.questions.indexOf(x), 1);
+  },
+  qup: d => { const {s, x} = find(d); move(s.questions, x, -1); },
+  resulton: d => { const {it} = find(d); it.noResult = !it.noResult; },
+  noteon: d => { const {it} = find(d); it.noteOn = !it.noteOn; },
+  reset: () => { if (confirm('이번 점검에 입력한 체크·답변·특이사항을 모두 지울까요?')) { clearInputs(); rollDate(); } },
+  record: () => {
+    const why = missing();
+    const message = why.length
+      ? `점검이 완료되었습니까?\n\n사유 : ${why.join(', ')}\n\n[확인]을 누르면 이대로 저장합니다.`
+      : '기록을 저장하고 입력칸을 비울까요?';
+    if (!confirm(message)) return;
+    S.records.unshift({id: uid(), date: new Date().toLocaleString('ko-KR'), day: S.meta.date, inspector: S.meta.inspector, rows: rowsNow()});
+    clearInputs();
+    rollDate();
+  },
+  oadd: () => {
+    const text = S.draft.text.trim();
+    if (!text) return alert('의견 내용을 입력해 주세요.');
+    S.opinions.unshift({id: uid(), date: new Date().toLocaleString('ko-KR'), cat: S.draft.cat || S.cats[0], text, done: false});
+    S.draft.text = '';
+  },
+  odone: d => { const o = S.opinions.find(x => x.id === d.o); o.done = !o.done; },
+  odel: d => { if (confirm('이 의견을 삭제할까요?')) S.opinions = S.opinions.filter(x => x.id !== d.o); },
+  rdel: d => { if (confirm('이 점검 기록을 삭제할까요?')) S.records = S.records.filter(x => x.id !== d.r); },
+  set: d => { S.settings[d.k] = !S.settings[d.k]; },
+  csv: () => { download('OA점검기록.csv', csv(), 'text/csv'); },
+  backup: () => { download('OA점검백업.json', JSON.stringify(S), 'application/json'); },
+  factory: () => {
+    if (confirm('품목·기록·의견이 모두 지워지고 처음 상태가 됩니다. 되돌릴 수 없습니다. 계속할까요?')) { S = defaults(); normalize(); editing.clear(); }
+  }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  actions[b.dataset.act](b.dataset);
+  save(); render();
+});
+
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset, v = el.value;
+  if (!d.in || d.in === 'restore') return;
+  const {it, s, x} = find(d);
+  const list = () => v.split(',').map(t => t.trim()).filter(Boolean);
+  switch (d.in) {
+    case 'date': S.meta.date = v || today(); status(); break;
+    case 'inspector': S.meta.inspector = v; break;
+    case 'answer': S.ans.q[d.q] = v; status(); break;
+    case 'note': S.ans.note[d.i] = v; break;
+    case 'iname': it.name = v; break;
+    case 'igroup': it.group = v; break;
+    case 'every': it.every = Math.min(366, parseInt(v, 10) || 0); it.since ||= today(); break;
+    case 'sname': s.name = v; break;
+    case 'qtext': {
+      x.text = v;
+      if (!x.manual) {
+        x.type = guessType(v);
+        const box = el.closest('.box');
+        box.querySelector('[data-in=qtype]').value = x.type;
+        box.querySelector('[data-in=qopts]').hidden = x.type !== 'select';
+      }
+      break;
+    }
+    case 'qtype':
+      x.type = v; x.manual = true; delete S.ans.q[x.id];
+      el.closest('.box').querySelector('[data-in=qopts]').hidden = v !== 'select';
+      break;
+    case 'qopts': x.options = list(); break;
+    case 'title': S.title = v; $('title').textContent = v; break;
+    case 'cats': S.cats = list().length ? list() : ['기타']; break;
+    case 'dcat': S.draft.cat = v; break;
+    case 'dtext': S.draft.text = v; break;
+    case 'otext': S.opinions.find(o => o.id === d.o).text = v; break;
+  }
+  save();
+});
+
+// 백업 파일의 id는 HTML 속성에 들어가므로 안전한 문자만 허용
+function validBackup(data) {
+  if (!(Array.isArray(data.items) && data.ans?.q && data.ans.note && data.settings
+    && Array.isArray(data.records) && Array.isArray(data.opinions) && Array.isArray(data.cats) && data.draft)) return false;
+  const secs = data.items.flatMap(i => i.sections);
+  const all = [...data.items, ...secs, ...secs.flatMap(s => s.questions), ...data.records, ...data.opinions];
+  return all.every(o => /^[a-z0-9]+$/.test(o.id));
+}
+
+document.addEventListener('change', async e => {
+  if (e.target.dataset.in !== 'restore' || !e.target.files[0]) return;
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    if (!validBackup(data)) throw new Error('format');
+    if (!confirm('현재 내용을 백업 파일 내용으로 바꿀까요?')) return;
+    S = data; normalize(); editing.clear(); save(); render();
+  } catch (err) {
+    alert('이 앱의 백업 파일이 아니거나 손상되었습니다.');
+  }
+});
+
+rollDate();
+render();
+save();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { rollDate(); save(); render(); }
+});
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
